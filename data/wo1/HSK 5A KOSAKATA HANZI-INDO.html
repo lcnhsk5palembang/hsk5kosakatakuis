@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="id" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>HSK 5A 闯关挑战 | 18 Level Vocabulary Game (Pinyin + Hanzi)</title>
+    <!-- canvas-confetti library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #c8e6c9 0%, #a5d6a7 100%);
+            font-family: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+        }
+
+        #game-container {
+            background: #1E90FF;
+            border-radius: 64px 64px 48px 48px;
+            border: 6px solid #ffb74d;
+            box-shadow: 0 20px 0 #f57c00;
+            width: 100%;
+            max-width: 720px;
+            transition: all 0.2s;
+        }
+
+        #quiz-card {
+            padding: 20px 24px 32px;
+        }
+
+        h1 {
+            font-size: 1.2rem;
+            background: #ffe0b5;
+            color: #bf360c;
+            padding: 8px 12px;
+            border-radius: 60px;
+            text-align: center;
+            margin: 0 0 12px 0;
+            border: 2px solid #ffa270;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .level-badge {
+            background: #283593;
+            color: white;
+            border-radius: 40px;
+            padding: 6px 14px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 8px;
+            box-shadow: 0 3px 0 #1a237e;
+        }
+
+        .stats-panel {
+            display: flex;
+            justify-content: space-between;
+            background: #f9f7e1;
+            padding: 8px 16px;
+            border-radius: 40px;
+            margin: 12px 0;
+            font-weight: bold;
+            border: 2px solid #ffcc80;
+        }
+
+        .stat {
+            background: white;
+            padding: 4px 12px;
+            border-radius: 32px;
+            color: #d84315;
+        }
+
+        #timer-container {
+            width: 100%;
+            height: 18px;
+            background: #e0e0e0;
+            border-radius: 40px;
+            margin: 15px 0 10px;
+            border: 2px solid #795548;
+            overflow: hidden;
+        }
+
+        #timer-bar {
+            width: 100%;
+            height: 100%;
+            background: #ff9800;
+            border-radius: 40px;
+            transition: width 0.08s linear;
+        }
+
+        /* 拼音 + 汉字展示区 */
+        .word-card {
+            background: #fff8e7;
+            border-radius: 48px;
+            border: 4px solid #ffb74d;
+            margin: 20px 0;
+            padding: 20px 12px;
+            box-shadow: 0 8px 0 #ffe0b2;
+            text-align: center;
+        }
+        .pinyin-area {
+            font-size: 1.7rem;
+            font-family: 'Segoe UI', 'Noto Sans', system-ui, sans-serif;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #ef6c00;
+            background: #fff3e0;
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 50px;
+            margin-bottom: 12px;
+        }
+        .hanzi-area {
+            font-family: 'SimHei', 'Microsoft YaHei', 'Noto Sans CJK SC', 'SimSun', serif;
+            font-size: 64px;
+            font-weight: 800;
+            color: #0b5e7e;
+            line-height: 1.2;
+            text-shadow: 2px 2px 0 #ffe0b2;
+            letter-spacing: 4px;
+            word-break: break-word;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .opt-btn {
+            background: white;
+            border: 3px solid #81c784;
+            border-radius: 60px;
+            padding: 12px 16px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: 0.15s ease;
+            color: #2e7d32;
+            text-align: left;
+            background: #fef9e4;
+        }
+
+        .opt-btn:hover {
+            background: #e8f5e9;
+            transform: scale(0.99);
+            border-color: #ffa000;
+        }
+
+        .abc-icon {
+            background: #ff9800;
+            color: white;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 16px;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .progress-info {
+            background: #e1f5fe;
+            border-radius: 28px;
+            padding: 8px 16px;
+            margin: 15px 0 0;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            color: #01579b;
+        }
+
+        @media (max-width: 500px) {
+            .hanzi-area { font-size: 48px; }
+            .pinyin-area { font-size: 1.3rem; }
+            .opt-btn { padding: 10px 12px; font-size: 0.85rem; }
+            .abc-icon { width: 28px; height: 28px; font-size: 0.8rem; margin-right: 10px; }
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;" oncopy="return false;" onpaste="return false;">
+<div id="game-container">
+    <div id="quiz-card">
+        <h1>✨ HSK 5A ✨<br>KUIS KOSAKATA (18 LESSON)</h1>
+        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <div class="level-badge" id="level-display">LEVEL 1 / 18</div>
+            <div class="stat" id="total-score">🏆 SKOR TOTAL: 0</div>
+        </div>
+
+        <div class="stats-panel">
+            <span>📖 Level ini: <span id="level-progress">0</span> / <span id="level-total">0</span></span>
+            <span>⏱️ Waktu: <span id="timer-text">10</span> detik</span>
+        </div>
+
+        <div id="timer-container">
+            <div id="timer-bar"></div>
+        </div>
+
+        <!-- 拼音 + 汉字展示区 -->
+        <div class="word-card">
+            <div class="pinyin-area" id="pinyin-display">---</div>
+            <div class="hanzi-area" id="hanzi-display">---</div>
+        </div>
+
+        <div class="options-grid" id="options-area"></div>
+
+        <div class="progress-info">
+            <span>🎯 Jawab dengan cepat!</span>
+            <span>❌ Salah / habis waktu → ulang level ini</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==============================================================
+    // KOSAKATA HSK 5A - 18 LESSON (Lengkap)
+    // ==============================================================
+
+    // ----- LESSON 1 (38 kata) -----
+    const lesson1 = [
+        { h: "细节", p: "xìjié", m: "detail; rinci" }, { h: "电台", p: "diàntái", m: "stasiun radio" }, { h: "恩爱", p: "ēn'ài", m: "kasih sayang (suami-istri)" }, { h: "对比", p: "duìbǐ", m: "membandingkan" }, { h: "入围", p: "rù wéi", m: "terpilih" }, { h: "评委", p: "pínɡwěi", m: "juri, panelis" }, { h: "如何", p: "rúhé", m: "bagaimana" }, { h: "瘫痪", p: "tānhuàn", m: "melumpuhkan; lumpuh" }, { h: "离婚", p: "líhūn", m: "bercerai" }, { h: "自杀", p: "zìshā", m: "bunuh diri" }, { h: "抱怨", p: "bàoyuàn", m: "mengomel; menggerutu" }, { h: "爱护", p: "àihù", m: "menyayangi dan melindungi" }, { h: "婚姻", p: "hūnyīn", m: "perkawinan" }, { h: "吵架", p: "chǎojià", m: "bercekcok; ribut" }, { h: "相敬如宾", p: "xiānɡjìnɡ-rúbīn", m: "(antara suami istri saling menghormati)" }, { h: "暗暗", p: "àn'àn", m: "sembunyi-sembunyi" }, { h: "轮", p: "lún", m: "bergiliran; bergantian" }, { h: "不耐烦", p: "bù nài fán", m: "tidak sabar" }, { h: "靠", p: "kào", m: "bersandar; bergantung pada" }, { h: "肩膀", p: "jiānbǎnɡ", m: "pundak, bahu" }, { h: "喊", p: "hǎn", m: "berteriak, memanggil" }, { h: "伸", p: "shēn", m: "mengulurkan" }, { h: "手指", p: "shǒuzhǐ", m: "jari jemari" }, { h: "歪歪扭扭", p: "wāi wāi niǔ niǔ", m: "mencang mencong" }, { h: "递", p: "dì", m: "menyerahkan" }, { h: "脑袋", p: "nǎodài", m: "kepala" }, { h: "女士", p: "nǚshì", m: "ibu; nyonya" }, { h: "叙述", p: "xù shù", m: "mengisahkan" }, { h: "居然", p: "jūrán", m: "diluar dugaan; tidak disangka" }, { h: "催", p: "cuī", m: "mendesak" }, { h: "等待", p: "děnɡdài", m: "menanti" }, { h: "蚊子", p: "wén zǐ", m: "nyamuk" }, { h: "半夜", p: "bànyè", m: "tengah malam" }, { h: "叮", p: "dīnɡ", m: "menggigit (nyamuk/serangga)" }, { h: "老婆", p: "lǎopo", m: "istri" }, { h: "吵", p: "chǎo", m: "ribut; gaduh" }, { h: "项", p: "xiànɡ", m: "satuan jenis pekerjaan" }, { h: "患难与共", p: "huànnán-yǔɡònɡ", m: "senasib sepenanggungan" }
+    ];
+
+    // ----- LESSON 2 (39 kata) -----
+    const lesson2 = [
+        { h: "串", p: "chuàn", m: "satuan utk renteng, untai" }, { h: "一辈子", p: "yíbèizi", m: "seumur hidup" }, { h: "农村", p: "nónɡcūn", m: "pedesaan" }, { h: "屋子", p: "wūzi", m: "rumah" }, { h: "断", p: "duàn", m: "memutuskan; menghentikan" }, { h: "以来", p: "yìlái", m: "sejak; selama" }, { h: "姥姥", p: "lǎolǎo", m: "nenek (dari ibu)" }, { h: "舅舅", p: "jiùjiù", m: "paman" }, { h: "姑姑", p: "ɡū ɡū", m: "bibi; adik kakak perempuan ayah" }, { h: "坚决", p: "jiānjué", m: "teguh; tegas" }, { h: "打工", p: "dǎ ɡōnɡ", m: "bekerja sebagai karyawan" }, { h: "挣", p: "zhènɡ", m: "mencari nafkah" }, { h: "县", p: "xiàn", m: "kabupaten" }, { h: "套", p: "tào", m: "set;setel" }, { h: "装修", p: "zhuānɡxiū", m: "merenovasi(ruang,kamar)" }, { h: "不得了", p: "bùdéliǎo", m: "bukan main; amat sangat" }, { h: "醉", p: "zuì", m: "mabuk" }, { h: "强烈", p: "qiánɡliè", m: "kuat; keras; hebat" }, { h: "夜", p: "yè", m: "malam" }, { h: "锁", p: "suǒ", m: "kunci, mengunci" }, { h: "临", p: "lín", m: "segera, akan, menjelang" }, { h: "悄悄", p: "qiāoqiāo", m: "diam2" }, { h: "晒", p: "shài", m: "menjemur" }, { h: "被子", p: "bèi zǐ", m: "selimut" }, { h: "长途", p: "chánɡtú", m: "jarak jauh" }, { h: "冻", p: "dònɡ", m: "membeku" }, { h: "想象", p: "xiǎnɡxiànɡ", m: "membayangkan;mengimajinasikan" }, { h: "灰尘", p: "huīchén", m: "debu" }, { h: "亮", p: "liànɡ", m: "terang; bersinar" }, { h: "微笑", p: "wēixiào", m: "senyum tipis" }, { h: "温暖", p: "wēnnuǎn", m: "hangat" }, { h: "立刻", p: "lìkè", m: "segera" }, { h: "扑", p: "pū", m: "berlari; mendekat" }, { h: "卧室", p: "wòshì", m: "kamar tidur" }, { h: "铺", p: "pù", m: "membentangkan; menyebar" }, { h: "飘", p: "piāo", m: "melayang(diudara), berkibar" }, { h: "阵", p: "zhèn", m: "satuan utk kejadian/gerak gerik dalam waktu pendek" }, { h: "感受", p: "ɡǎnshòu", m: "merasakan" }, { h: "流泪", p: "liúlèi", m: "mengeluarkan air mata" }
+    ];
+
+    // ----- LESSON 3 (44 kata) -----
+    const lesson3 = [
+        { h: "人生", p: "rénshēnɡ", m: "kehidupan manusia" }, { h: "工人", p: "ɡōnɡrén", m: "buruh, pekerja" }, { h: "稳定", p: "wěndìnɡ", m: "stabil" }, { h: "待遇", p: "dàiyù", m: "imbalan, gaji" }, { h: "发愁", p: "fāchóu", m: "gelisah, cemas, kuatir, cemberut" }, { h: "平静", p: "pínɡjìnɡ", m: "tenang; tentram" }, { h: "帆船", p: "fānchuán", m: "kapal layar" }, { h: "撞", p: "zhuànɡ", m: "menabrak" }, { h: "艘", p: "sōu", m: "satuan utk kapal" }, { h: "航行", p: "hánɡxínɡ", m: "berlayar; navigasi(air dan udara)" }, { h: "积蓄", p: "jīxù", m: "simpanan, tabungan,menghimpun" }, { h: "二手", p: "èr shǒu", m: "tangan kedua" }, { h: "彩虹", p: "cǎihónɡ", m: "pelangi" }, { h: "包括", p: "bāokuò", m: "termasuk" }, { h: "疯", p: "fēnɡ", m: "gila" }, { h: "辞职", p: "cízhí", m: "meletakkan jabatan" }, { h: "驾驶", p: "jiàshǐ", m: "mengendarai" }, { h: "轮流", p: "lúnliú", m: "bergiliran" }, { h: "钓", p: "diào", m: "memancing (ikan)" }, { h: "顿", p: "dùn", m: "satuan utk makanan" }, { h: "海鲜", p: "hǎixiān", m: "hidangan laut" }, { h: "傍晚", p: "bànɡwǎn", m: "senja" }, { h: "舒适", p: "shūshì", m: "nyaman" }, { h: "干活儿", p: "ɡànhuó ér", m: "bekerja" }, { h: "盼望", p: "pànwànɡ", m: "mengharapkan,menghasratkan" }, { h: "陆地", p: "lùdì", m: "darat" }, { h: "各自", p: "ɡèzì", m: "diri sendiri, masing2" }, { h: "勿", p: "wù", m: "tidak, jangan, tidak boleh" }, { h: "时刻", p: "shíkè", m: "momen, saat" }, { h: "着火", p: "zháohuǒ", m: "terbakar" }, { h: "漏", p: "lòu", m: "bocor" }, { h: "雷", p: "léi", m: "petir; geledek" }, { h: "随时", p: "suíshí", m: "kapan saja, setiap saat" }, { h: "闪电", p: "shǎndiàn", m: "kilat" }, { h: "击", p: "jī", m: "memukul, menyerang, menabuh" }, { h: "拥抱", p: "yōnɡbào", m: "memeluk, merangkul" }, { h: "海里", p: "hǎilǐ", m: "mil laut" }, { h: "台阶", p: "táijiē", m: "anak tangga" }, { h: "未来", p: "wèilái", m: "kelak, kemudian" }, { h: "太太", p: "tàitài", m: "nyonya, istri" }, { h: "时代", p: "shídài", m: "zaman, era, masa" }, { h: "翟峰", p: "zhái fēnɡ", m: "nama orang" }, { h: "澳洲", p: "àozhōu", m: "australia" }, { h: "新西兰", p: "xīnxīlán", m: "selandia baru" }
+    ];
+
+    // ----- LESSON 4 (40 kata) -----
+    const lesson4 = [
+        { h: "背", p: "bēi", m: "menggendong" }, { h: "从前", p: "cónɡqián", m: "dahulu kala" }, { h: "时期", p: "shíqī", m: "periode, masa" }, { h: "流传", p: "liúchuán", m: "tersebar, tersiar" }, { h: "至今", p: "zhìjīn", m: "sampai sekarang" }, { h: "孝敬", p: "xiào jìnɡ", m: "berbakki & taat kepada ortu" }, { h: "农民", p: "nónɡmín", m: "petani" }, { h: "战争", p: "zhànzhēnɡ", m: "peperangan" }, { h: "满足", p: "mǎnzú", m: "memenuhi, mencukupi" }, { h: "惭愧", p: "cánkuì", m: "merasa malu" }, { h: "决心", p: "juéxīn", m: "ketetapan hati, kebulatan tekad" }, { h: "委屈", p: "wěiqū", m: "merasa disalahkan" }, { h: "打听", p: "dǎtinɡ", m: "mencari tahu" }, { h: "主人", p: "zhǔrén", m: "majikan, pemilik" }, { h: "结实", p: "jiēshi", m: "kuat dan awet, tahan lama" }, { h: "勤奋", p: "qínfèn", m: "rajin, tekun" }, { h: "银子", p: "yín zǐ", m: "perak" }, { h: "老实", p: "lǎoshi", m: "jujur, lurus hati" }, { h: "镇", p: "zhèn", m: "kota" }, { h: "后背", p: "hòu bèi", m: "belakang tubuh" }, { h: "滑", p: "huá", m: "licin" }, { h: "甩", p: "shuǎi", m: "melemparkan, menghempaskan" }, { h: "顶", p: "dǐnɡ", m: "menyongsong, menghadapi" }, { h: "扶", p: "fú", m: "memapah" }, { h: "不行", p: "bùxínɡ", m: "tidak sanggup lagi" }, { h: "团员", p: "tuányuán", m: "reuni, berkumpul kembali" }, { h: "去世", p: "qùshì", m: "meninggal" }, { h: "国君", p: "ɡuó jūn", m: "raja" }, { h: "本领", p: "běnlǐnɡ", m: "keahlian, kemampuan" }, { h: "人才", p: "réncái", m: "orang bertalenta" }, { h: "官", p: "ɡuān", m: "pejabat, pemerintahan" }, { h: "物质", p: "wùzhì", m: "benda materi (utk produksi/penghidupan)" }, { h: "反而", p: "fǎn'ér", m: "sebaliknya, malahan" }, { h: "诚恳", p: "chénɡkěn", m: "tulus hati" }, { h: "成就", p: "chénɡjiù", m: "prestasi, sukses" }, { h: "古代", p: "ɡǔdài", m: "zaman kuno, purbakala" }, { h: "孝顺", p: "xiào shùn", m: "berbakti & taat kepada ortu" }, { h: "美德", p: "měidé", m: "kebajikan, budi luhur" }, { h: "占", p: "zhàn", m: "menduduki, menempati" }, { h: "食物", p: "shíwù", m: "makanan" }
+    ];
+
+    // ----- LESSON 5 (46 kata) -----
+    const lesson5 = [
+        { h: "悠久", p: "yōujiǔ", m: "lama, panjang" }, { h: "文字", p: "wénzì", m: "huruf, aksara" }, { h: "记载", p: "jìzǎi", m: "mencatat, merekam" }, { h: "形状", p: "xínɡzhuànɡ", m: "bentuk, rupa" }, { h: "描写", p: "miáoxiě", m: "menggambarkan, melukiskan" }, { h: "赞美", p: "zàn měi", m: "memuji, memuliakan" }, { h: "诗", p: "shī", m: "puisi, sajak" }, { h: "老百姓", p: "lǎobǎixìnɡ", m: "rakyat jelata" }, { h: "充满", p: "chōnɡmǎn", m: "mengisi, penuh dengan" }, { h: "感激", p: "ɡǎnjī", m: "bersyukur" }, { h: "从而", p: "cónɡ'ér", m: "dengan demikian" }, { h: "产生", p: "chǎnshēnɡ", m: "menimbulkan, menghasilkan, mendatangkan" }, { h: "传说", p: "chuánshuō", m: "legenda" }, { h: "善良", p: "shànliánɡ", m: "baik hati" }, { h: "救", p: "jiù", m: "menolong" }, { h: "晕", p: "yūn", m: "pusing, pingsan" }, { h: "龙", p: "lónɡ", m: "naga" }, { h: "治疗", p: "zhìliáo", m: "mengobati" }, { h: "玉", p: "yù", m: "giok" }, { h: "壶", p: "hú", m: "teko, ceret" }, { h: "抢", p: "qiǎnɡ", m: "merampok, merampas" }, { h: "埋", p: "mái", m: "mengubur" }, { h: "（躲）藏", p: "（duǒ）cánɡ", m: "bersembunyi, menyembunyikan" }, { h: "如今", p: "rújīn", m: "sekarang ini" }, { h: "分布", p: "fēnbù", m: "tersebar" }, { h: "天然", p: "tiānrán", m: "natural" }, { h: "优美", p: "yōuměi", m: "indah, permai" }, { h: "独特", p: "dútè", m: "unik, lain drpd yg lain" }, { h: "反映", p: "fǎnyìnɡ", m: "mencerminkan, merefleksikan" }, { h: "珍珠", p: "zhēnzhū", m: "mutiara" }, { h: "形成", p: "xínɡchénɡ", m: "membentuk menjadi" }, { h: "于", p: "yú", m: "menyatakan waktu, lokasi, dsb) pada, di" }, { h: "广大", p: "ɡuǎnɡdà", m: "lapang, lebar" }, { h: "岩石", p: "yán shí", m: "batu cadas" }, { h: "亿", p: "yì", m: "100 juta" }, { h: "石灰岩", p: "shíhuīyán", m: "batu kapur" }, { h: "地区", p: "dìqū", m: "kawasan, daerah" }, { h: "表面", p: "biǎomiàn", m: "permukaan" }, { h: "角度", p: "jiǎodù", m: "sudut, segi pandang" }, { h: "斜", p: "xié", m: "miring, serong" }, { h: "为", p: "wéi", m: "menjadi" }, { h: "火成岩", p: "huǒ chénɡ yán", m: "batuan beku" }, { h: "碰", p: "pènɡ", m: "membentur, berjumpa" }, { h: "挡", p: "dǎnɡ", m: "menahan, memblokir" }, { h: "地势", p: "dìshì", m: "topografi" }, { h: "冲", p: "chōnɡ", m: "menyerbu, menerjang" }
+    ];
+
+    // ----- LESSON 6 (41 kata) -----
+    const lesson6 = [
+        { h: "除夕", p: "chúxī", m: "malam imlek" }, { h: "由来", p: "yóu lai", m: "asal usul" }, { h: "农历", p: "nónɡlì", m: "penanggalan imlek" }, { h: "守岁", p: "shǒu suì", m: "bergadang pd mlm imlek" }, { h: "怪物", p: "ɡuàiwù", m: "monster" }, { h: "伤害", p: "shānɡhài", m: "melukai, menyakiti, mencelakai" }, { h: "恨", p: "hèn", m: "membenci" }, { h: "骨头", p: "ɡǔtóu", m: "tulang" }, { h: "无奈", p: "wúnai", m: "apa boleh buat, tdk bs berbuat apa2" }, { h: "英雄", p: "yīnɡxiónɡ", m: "pahlawan" }, { h: "英俊", p: "yīnɡ jùn", m: "ganteng, cakep" }, { h: "咬", p: "yǎo", m: "menggigit" }, { h: "外公", p: "wàiɡōnɡ", m: "kakek dr pihak ibu" }, { h: "询问", p: "xúnwèn", m: "menanyakan" }, { h: "天真", p: "tiānzhēn", m: "naif, polos" }, { h: "杀", p: "shā", m: "membunuh" }, { h: "代替", p: "dàitì", m: "menggantikan" }, { h: "除", p: "chú", m: "membasmi" }, { h: "制造", p: "zhìzào", m: "membuat, memproduksi" }, { h: "灾害", p: "zāihài", m: "bencana" }, { h: "逃", p: "táo", m: "kabur" }, { h: "影子", p: "yǐnɡ zǐ", m: "bayangan" }, { h: "此外", p: "cǐwài", m: "selain itu, kecuali itu" }, { h: "说不定", p: "shuōbùdìnɡ", m: "boleh jadi, barangkali mungkin" }, { h: "熬夜", p: "áo yè", m: "begadang" }, { h: "赶紧", p: "ɡǎnjǐn", m: "bergegas, lekas" }, { h: "果然", p: "ɡuǒrán", m: "ternyata, tidak salah dugaan" }, { h: "姑娘", p: "ɡūnianɡ", m: "gadis, nona" }, { h: "锅", p: "ɡuō", m: "wajan, kuali" }, { h: "盆子", p: "pén zǐ", m: "pot, baskom" }, { h: "整个", p: "zhěnɡɡè", m: "seluruh, segenap" }, { h: "吓", p: "xià", m: "menakuti, menggertak" }, { h: "似的", p: "shìde", m: "seperti, serupa" }, { h: "追", p: "zhuī", m: "mengejar, menyusul" }, { h: "箭", p: "jiàn", m: "anak panah" }, { h: "射（击）", p: "shè （jī ）", m: "menembak" }, { h: "纷纷", p: "fēnfēn", m: "berduyun2" }, { h: "表达", p: "biǎodá", m: "menyatakan, mengungkapkan" }, { h: "意义", p: "yìyì", m: "arti, makna" }, { h: "鞭炮", p: "biānpào", m: "petasan" }, { h: "风俗", p: "fēnɡsú", m: "adat istiadat, kebiasaan" }
+    ];
+
+    // ----- LESSON 7 (45 kata) -----
+    const lesson7 = [
+        { h: "成语", p: "chénɡyǔ", m: "peribahasa" }, { h: "则", p: "zé", m: "satuan u/bab/cuplikan artikel" }, { h: "盲人", p: "mánɡrén", m: "orang buta" }, { h: "摸", p: "mō", m: "mengusap" }, { h: "大象", p: "dà xiànɡ", m: "gajah" }, { h: "智慧", p: "zhìhuì", m: "kepintaran,kecerdasan" }, { h: "士兵", p: "shìbīnɡ", m: "tentara" }, { h: "瞎", p: "xiā", m: "buta,tuna netra,sembarangan" }, { h: "分别", p: "fēnbié", m: "membedakan" }, { h: "寻找", p: "xúnzhǎo", m: "mencari" }, { h: "牙齿", p: "yáchǐ", m: "gigi" }, { h: "胡说", p: "húshuō", m: "omong kosong" }, { h: "尾巴", p: "wěiba", m: "ekor" }, { h: "绳子", p: "shénɡzi", m: "tali" }, { h: "平", p: "pínɡ", m: "rata,datar" }, { h: "墙", p: "qiánɡ", m: "tembok" }, { h: "扇子", p: "shàn zǐ", m: "kipas" }, { h: "片面", p: "piànmiàn", m: "sepihak,berat sebelah" }, { h: "结论", p: "jiélùn", m: "kesimpulan" }, { h: "精诚所至，金石为开", p: "jīnɡchénɡ-suǒzhì ，jīnshí-wèikāi", m: "tidak ada kesulitan yang tidak bisa dihadapi jika kita fokus pada pikiran" }, { h: "将军", p: "jiānɡjūn", m: "jenderal" }, { h: "善于", p: "shànyú", m: "pandai,mahir" }, { h: "称", p: "chēnɡ", m: "menyebut,memanggil" }, { h: "打猎", p: "dǎliè", m: "berburu" }, { h: "忽然", p: "hūrán", m: "tiba-tiba" }, { h: "蹲", p: "dūn", m: "jongkok" }, { h: "摇", p: "yáo", m: "menggoyangkan" }, { h: "不要紧", p: "bùyàojǐn", m: "tidak perlu kuatir" }, { h: "支", p: "zhī", m: "satuan u/objek yg panjang,kecil dan kaku" }, { h: "摆", p: "bǎi", m: "meletakkan,menata" }, { h: "姿势", p: "zīshì", m: "gaya,pose" }, { h: "全神贯注", p: "quánshén-ɡuànzhù", m: "memusatkan segenap perhatian" }, { h: "尽力", p: "jìnlì", m: "sepenuhnya,sebisanya" }, { h: "反应", p: "fǎnyīnɡ", m: "reaksi,tanggapan" }, { h: "确定", p: "quèdìnɡ", m: "menetapkan,menentukan" }, { h: "石头", p: "shítou", m: "batu" }, { h: "连续", p: "liánxù", m: "berturut2,terus menerus" }, { h: "根", p: "ɡēn", m: "akar" }, { h: "碎", p: "suì", m: "pecah,hancur" }, { h: "杆", p: "ɡǎn", m: "tangkai,batang" }, { h: "哎", p: "āi", m: "menyatakan kaget/ketidakpuasan" }, { h: "唉", p: "ài", m: "sanggahan/persetujuan/pengakuan,desahan" }, { h: "金属", p: "jīnshǔ", m: "logam,metal" }, { h: "硬", p: "yìnɡ", m: "keras,teguh" }, { h: "便", p: "biàn", m: "segera" }
+    ];
+
+    // ----- LESSON 8 (43 kata) -----
+    const lesson8 = [
+        { h: "朝三暮四", p: "zhāosān-mùsì", m: "berkata 3 dipagi hari dan 4 dimalam hari (menggambarkan orang yang tidak konsisten)" }, { h: "词汇", p: "cíhuì", m: "kosakata" }, { h: "固定", p: "ɡùdìnɡ", m: "tetap, menetapkan" }, { h: "结构", p: "jiéɡòu", m: "struktur, susunan, komposisi" }, { h: "整体", p: "zhěnɡtǐ", m: "keseluruhan" }, { h: "综合", p: "zōnɡhé", m: "terpadu, komperhensif" }, { h: "完整", p: "wánzhěnɡ", m: "utuh, komplit, lengkap" }, { h: "哲学家", p: "zhéxuéjiā", m: "filsuf" }, { h: "寓言", p: "yù yán", m: "fabel" }, { h: "喂养", p: "wèiyǎnɡ", m: "memelihara" }, { h: "群", p: "qún", m: "kawanan" }, { h: "猴子", p: "hóuzi", m: "monyet" }, { h: "宠物", p: "chǒnɡ wù", m: "binatang peliharaan" }, { h: "相处", p: "xiānɡchǔ", m: "saling bergaul" }, { h: "彼此", p: "bǐcǐ", m: "kedua belah pihak" }, { h: "表情", p: "biǎoqínɡ", m: "ekspresi, mimik" }, { h: "行为", p: "xínɡwéi", m: "kelakuan" }, { h: "对方", p: "duìfānɡ", m: "pihak lawan" }, { h: "蔬菜", p: "shūcài", m: "sayur mayur" }, { h: "粮食", p: "liánɡshi", m: "bahan pangan" }, { h: "家庭", p: "jiātínɡ", m: "rumah tangga" }, { h: "财产", p: "cáichǎn", m: "kekayaan" }, { h: "消费", p: "xiāofèi", m: "konsumsi" }, { h: "节省", p: "jiéshěnɡ", m: "menghemat" }, { h: "限制", p: "xiànzhì", m: "membatasi" }, { h: "猪", p: "zhū", m: "babi" }, { h: "调皮", p: "tiáopí", m: "nakal, tdk mau menurut" }, { h: "淘气", p: "táoqì", m: "nakal, tidak mau menurut/menjadi marah" }, { h: "橡子", p: "xiànɡ zǐ", m: "pohon karet" }, { h: "果实", p: "ɡuǒshí", m: "buah" }, { h: "不足", p: "bùzú", m: "tidak cukup, kurang" }, { h: "倒", p: "dào", m: "menyatakan hal sebaliknya dari yang didpt" }, { h: "馒头", p: "mántóu", m: "mantou" }, { h: "颗", p: "kē", m: "satuan untuk butir" }, { h: "似乎", p: "sìhu", m: "seolah2, rupa2nya, nampaknya spt" }, { h: "吃亏", p: "chīkuī", m: "rugi, menderita kerugian" }, { h: "方式", p: "fānɡshì", m: "pola, cara, gaya" }, { h: "安慰", p: "ānwèi", m: "menghibur" }, { h: "要不", p: "yào bù", m: "kalau tidak" }, { h: "显得", p: "xiǎn de", m: "kelihatannya, nampaknya" }, { h: "格外", p: "ɡéwài", m: "teristimewa, luar biasa" }, { h: "情景", p: "qínɡjǐnɡ", m: "keadaan, suasana" }, { h: "哈", p: "hā", m: "suara gelak tawa" }
+    ];
+
+    // ----- LESSON 9 (38 kata) -----
+    const lesson9 = [
+        { h: "表现", p: "biǎoxiàn", m: "menunjukkan, memperlihatkan, manifestasi" }, { h: "突出", p: "tūchū", m: "mencuat, mencolok, menonjol" }, { h: "文学家", p: "wénxuéjiā", m: "sastrawan" }, { h: "算", p: "suàn", m: "menganggap sebagai, dihitung sebagai" }, { h: "地道", p: "dìdào", m: "asli / murni / sejati" }, { h: "行家", p: "hangjia", m: "ahli" }, { h: "亲自", p: "qīnzì", m: "sendiri" }, { h: "见解", p: "jiànjiě", m: "pandangan, opini, pendapat" }, { h: "近代", p: "jìndài", m: "zaman modern" }, { h: "时尚", p: "shíshànɡ", m: "fashion" }, { h: "写作", p: "xiězuò", m: "mengarang" }, { h: "点心", p: "diǎnxin", m: "dimsum" }, { h: "作为", p: "zuòwéi", m: "selaku, sebagai" }, { h: "学问", p: "xuéwen", m: "pengetahuan, ilmu" }, { h: "讲究", p: "jiǎnɡjiu", m: "memperlihatkan, mementingkan, indah, necis" }, { h: "平均", p: "pínɡjūn", m: "rata2" }, { h: "胡同", p: "hútonɡ", m: "gang, lorong" }, { h: "位于", p: "wèiyú", m: "terletak di" }, { h: "首", p: "shǒu", m: "kepala, yg pertama" }, { h: "豪华", p: "háohuá", m: "mewah" }, { h: "光临", p: "ɡuānɡlín", m: "kehadiran, kedatangan(tamu)" }, { h: "交际", p: "jiāojì", m: "pergaulan, komunitas" }, { h: "大方", p: "dàfānɡ", m: "murah hati" }, { h: "好客", p: "hàokè", m: "suka menerima tamu" }, { h: "呼朋唤友", p: "hūpénɡ-huànyǒu", m: "menghimpun teman2 berkumpul" }, { h: "招待", p: "zhāodài", m: "melayani, menerima" }, { h: "高档", p: "ɡāodànɡ", m: "kualitas tinggi" }, { h: "胃口", p: "wèikǒu", m: "selera, nafsu makan" }, { h: "明明", p: "mínɡmínɡ", m: "jelas2, tak pelak lagi" }, { h: "胃", p: "wèi", m: "lambung" }, { h: "戒", p: "jiè", m: "membuang kebiasaan" }, { h: "保存", p: "bǎocún", m: "menyimpan dan mempertahankan" }, { h: "资料", p: "zīliào", m: "data, bahan" }, { h: "曾经", p: "cénɡjīnɡ", m: "pernah" }, { h: "形容", p: "xínɡ rónɡ", m: "deskripsi, melukiskan, menggambarkan" }, { h: "朦胧", p: "ménɡlónɡ", m: "setengah tidur" }, { h: "悠悠", p: "yōu yōu", m: "santai2, tenang2" }, { h: "形象", p: "xínɡxiànɡ", m: "citra, figur" }
+    ];
+
+    // ----- LESSON 10 (37 kata) -----
+    const lesson10 = [
+        { h: "争论", p: "zhēnɡlùn", m: "perdebatan" }, { h: "奇迹", p: "qíjì", m: "keajaiban" }, { h: "围绕", p: "wéirào", m: "mengelilingi; mengitari" }, { h: "奔跑", p: "bēnpǎo", m: "berlari cepat" }, { h: "蹄子", p: "tí zǐ", m: "kuku/tapal (kuda,sapi)" }, { h: "辩论", p: "biànlùn", m: "berdebat" }, { h: "青蛙", p: "qīnɡ wā", m: "kodok" }, { h: "啦", p: "lā", m: "gol.bunyi 了,啊" }, { h: "始终", p: "shǐzhōnɡ", m: "dari awal sampai akhir" }, { h: "脖子", p: "bózi", m: "leher" }, { h: "说服", p: "shuōfú", m: "meyakinkan" }, { h: "摄影师", p: "shèyǐnɡshī", m: "fotografer" }, { h: "毕竟", p: "bìjìnɡ", m: "bagaimanapun juga" }, { h: "操场", p: "cāochǎnɡ", m: "lap.olahraga" }, { h: "洞", p: "dònɡ", m: "lubang" }, { h: "插", p: "chā", m: "mamasukkan/menyisipkan" }, { h: "棍", p: "ɡùn", m: "tongkat/pentung" }, { h: "系", p: "jì", m: "mengikat/mengancingkan" }, { h: "匹", p: "pǐ", m: "satuan kuda" }, { h: "拦", p: "lán", m: "menghalangi/menahan/mencegah" }, { h: "拍", p: "pāi", m: "memotret (foto)/mengambil (video)" }, { h: "差距", p: "chājù", m: "kesenjangan" }, { h: "显示", p: "xiǎnshì", m: "memperlihatkan/mendemonstrasikan" }, { h: "意识", p: "yìshi", m: "kesadaran/menyadari" }, { h: "艰苦", p: "jiānkǔ", m: "susah dan berat" }, { h: "试验", p: "shíyàn", m: "percobaan/eksperimen" }, { h: "逐渐", p: "zhújiàn", m: "berangsur-angsur" }, { h: "改进", p: "ɡǎijìn", m: "memajukan/memperbaiki" }, { h: "成熟", p: "chénɡshú", m: "masak/matang" }, { h: "兄弟", p: "xiōnɡdì", m: "kakak beradik" }, { h: "播放", p: "bōfànɡ", m: "menayangkan (musik/video)" }, { h: "纪念", p: "jìniàn", m: "memperingati" }, { h: "导演", p: "dǎoyǎn", m: "sutradara" }, { h: "瞬间", p: "shùnjiān", m: "sekejap" }, { h: "请求", p: "qǐnɡqiú", m: "permohonan" }, { h: "或许", p: "huòxǔ", m: "barangkali/boleh jadi" }, { h: "重大", p: "zhònɡdà", m: "besar dan penting" }
+    ];
+
+    // ----- LESSON 11 (45 kata) -----
+    const lesson11 = [
+        { h: "闹钟", p: "nàozhōnɡ", m: "jam weker" }, { h: "危害", p: "wēihài", m: "membahayakan/merugikan" }, { h: "人类", p: "rénlèi", m: "umat manusia" }, { h: "机制", p: "jīzhì", m: "mekanisme" }, { h: "生物", p: "shēnɡwù", m: "makhluk hidup" }, { h: "规律", p: "ɡuīlǜ", m: "hukum/norma" }, { h: "光线", p: "ɡuānɡxiàn", m: "cahaya/sinar" }, { h: "必要", p: "bìyào", m: "perlu/harus" }, { h: "过渡", p: "ɡuòdù", m: "peralihan/transisi" }, { h: "浅", p: "qiǎn", m: "dangkal/cetek" }, { h: "现代", p: "xiàndài", m: "zaman modern" }, { h: "享受", p: "xiǎnɡshòu", m: "menikmati" }, { h: "用途", p: "yònɡtú", m: "kegunaan" }, { h: "实验", p: "shíyàn", m: "percobaan/eksperimen" }, { h: "铃", p: "línɡ", m: "lonceng/bel" }, { h: "所", p: "suǒ", m: "kt bantu utk kt kerja/objek adalah penderitanya" }, { h: "状态", p: "zhuànɡtài", m: "kondisi" }, { h: "清醒", p: "qīnɡxǐnɡ", m: "sadar/siuman" }, { h: "呼吸", p: "hūxī", m: "bernafas" }, { h: "心理", p: "xīnlǐ", m: "mental/psikologi" }, { h: "慌张", p: "huānɡzhānɡ", m: "gugup/panik" }, { h: "情绪", p: "qínɡxù", m: "emosi/mood" }, { h: "低落", p: "dīluò", m: "turun(harga,emosi)" }, { h: "记忆", p: "jìyì", m: "mengingat,ingatan,memori" }, { h: "计算", p: "jìsuàn", m: "menghitung/megkalkulasi" }, { h: "相当", p: "xiānɡdānɡ", m: "sepadan/sama dengan" }, { h: "持续", p: "chíxù", m: "terus menerus/secara kontinu" }, { h: "数", p: "shù", m: "terhitung/terbilang" }, { h: "导致", p: "dǎozhì", m: "menyebabkan/mengakibatkan" }, { h: "失眠", p: "shīmián", m: "insomnia" }, { h: "精神", p: "jīnɡshén", m: "semangat" }, { h: "专家", p: "zhuānjiā", m: "ahli/pakar" }, { h: "采用", p: "cǎiyònɡ", m: "memakai/menggunakan" }, { h: "柔和", p: "róuhé", m: "halus/lembut" }, { h: "愿望", p: "yuànwànɡ", m: "keinginan" }, { h: "窗帘", p: "chuānɡlián", m: "gorden" }, { h: "市场", p: "shìchǎnɡ", m: "pasar" }, { h: "产品", p: "chǎnpǐn", m: "barang produksi" }, { h: "模仿", p: "mófǎnɡ", m: "meniru/mencontoh" }, { h: "避免", p: "bìmiǎn", m: "mencegah/menghindar" }, { h: "传统", p: "chuántǒnɡ", m: "tradisi/tradisional" }, { h: "生物钟", p: "shēnɡwùzhōnɡ", m: "jam biologi" }, { h: "新陈代谢", p: "xīnchén-dàixiè", m: "metabolisme" }, { h: "肾上腺素", p: "shènshànɡxiànsù", m: "adrenalin" }, { h: "血压", p: "xuèyā", m: "tekanan darah" }
+    ];
+
+    // ----- LESSON 12 (43 kata) -----
+    const lesson12 = [
+        { h: "用户", p: "yònɡhù", m: "pemakai" }, { h: "颠球", p: "diān qiú", m: "menggojek bola" }, { h: "明星", p: "mínɡxīnɡ", m: "selebriti" }, { h: "直播", p: "zhíbō", m: "menayangkan langsung" }, { h: "宝贝", p: "bǎobèi", m: "panggilan syg pd anak" }, { h: "逗", p: "dòu", m: "mengguraukan/melengah" }, { h: "宣传", p: "xuānchuán", m: "mempropagandakan, menyebarluaskan" }, { h: "手笔", p: "shǒubǐ", m: "cara(mengatasi masalah/keadaan)" }, { h: "推广", p: "tuīɡuǎnɡ", m: "mempromosikan" }, { h: "注册", p: "zhùcè", m: "mendaftar" }, { h: "召开", p: "zhàokāi", m: "menggelar/mengadakan(pertemuan)" }, { h: "合作", p: "hézuò", m: "kerjasama" }, { h: "伙伴", p: "huǒbàn", m: "partner/mitra" }, { h: "总裁", p: "zǒnɡcái", m: "president direktur" }, { h: "实现", p: "shíxiàn", m: "merealisasikan/mewujudkan" }, { h: "覆盖", p: "fùɡài", m: "menyelimuti" }, { h: "移动", p: "yídònɡ", m: "bergerak/bergeser" }, { h: "通信", p: "tōnɡxìn", m: "berkorespondensi" }, { h: "应用", p: "yìnɡyònɡ", m: "menerapkan" }, { h: "企业", p: "qǐyè", m: "perusahaan" }, { h: "称霸", p: "chēnɡbà", m: "merajai" }, { h: "背景", p: "bèijǐnɡ", m: "latar belakang" }, { h: "高级", p: "ɡāojí", m: "senior/derajat tinggi" }, { h: "副", p: "fù", m: "wakil" }, { h: "开发", p: "kāifā", m: "membuka/mengeksploitasi" }, { h: "中心", p: "zhōnɡxīn", m: "pusat" }, { h: "相关", p: "xiānɡɡuān", m: "saling berhubungan" }, { h: "业务", p: "yèwù", m: "bisnis/usaha" }, { h: "现实", p: "xiànshí", m: "realita/aktual" }, { h: "个人", p: "ɡèrén", m: "individu" }, { h: "以及", p: "yǐjí", m: "serta" }, { h: "程度", p: "chénɡdù", m: "tingkat/derajat" }, { h: "发达", p: "fādá", m: "maju/makmur" }, { h: "创新", p: "chuànɡxīn", m: "inovasi/menciptakan yg baru" }, { h: "领导", p: "lǐnɡdǎo", m: "pemimpin/pimpinan" }, { h: "地位", p: "dìwèi", m: "status/posisi" }, { h: "经营", p: "jīnɡyínɡ", m: "mengelola" }, { h: "销售", p: "xiāoshòu", m: "menjual/memasarkan" }, { h: "针对", p: "zhēnduì", m: "ditujukan pd/sesuai dgn" }, { h: "当地", p: "dānɡdì", m: "setempat/lokal" }, { h: "代言", p: "dài yán", m: "juru bicara" }, { h: "华裔", p: "huáyì", m: "keturunan tionghua" }, { h: "移民", p: "yímín", m: "imigran" }
+    ];
+
+    // ----- LESSON 13 (37 kata) -----
+    const lesson13 = [
+        { h: "锯子", p: "jùzi", m: "gergaji" }, { h: "筐", p: "kuānɡ", m: "keranjang" }, { h: "训练", p: "xùnliàn", m: "melatih" }, { h: "缺乏", p: "quēfá", m: "kekurangan/tidak cukup" }, { h: "项目", p: "xiànɡmù", m: "proyek" }, { h: "桃", p: "táo", m: "buah persik" }, { h: "装", p: "zhuānɡ", m: "memuat" }, { h: "启发", p: "qǐfā", m: "inspirasi/mengilhami" }, { h: "安装", p: "ānzhuānɡ", m: "memasang" }, { h: "栏杆", p: "lánɡǎn", m: "pagar" }, { h: "甲", p: "jiǎ", m: "yang pertama" }, { h: "乙", p: "yǐ", m: "kedua" }, { h: "工具", p: "ɡōnɡjù", m: "alat/perkakas" }, { h: "投篮", p: "tóu lán", m: "memasukkan(bola basket)" }, { h: "踩", p: "cǎi", m: "menginjak" }, { h: "一再", p: "yízài", m: "berulang kali" }, { h: "重复", p: "chónɡfù", m: "mengulang" }, { h: "断断续续", p: "duàn duàn xù xù", m: "putus sambung" }, { h: "激烈", p: "jīliè", m: "sengit/seru" }, { h: "气氛", p: "qìfēn", m: "suasana" }, { h: "何况", p: "hékuànɡ", m: "apalagi" }, { h: "球迷", p: "qiúmí", m: "penggemar bola" }, { h: "工程师", p: "ɡōnɡchénɡshī", m: "insinyur" }, { h: "机器", p: "jīqì", m: "mesin" }, { h: "顺畅", p: "shùnchànɡ", m: "lancar/mulus" }, { h: "幼儿园", p: "yòuryuán", m: "taman kanak2" }, { h: "好奇", p: "hàoqí", m: "ingin tahu" }, { h: "何必", p: "hébì", m: "buat apa" }, { h: "多亏", p: "duōkuī", m: "mujur/untung" }, { h: "连忙", p: "liánmánɡ", m: "segera/cepat" }, { h: "瞧", p: "qiáo", m: "memandang" }, { h: "困扰", p: "kùnrǎo", m: "dirundung/disusahkan" }, { h: "思维", p: "sīwéi", m: "pemikiran" }, { h: "呆", p: "dāi", m: "dungu" }, { h: "造成", p: "zàochénɡ", m: "mengakibatkan" }, { h: "仿佛", p: "fǎnɡfú", m: "seolah-olah" }, { h: "阻碍", p: "zǔ'ài", m: "menghalangi, halangan" }
+    ];
+
+    // ----- LESSON 14 (41 kata) -----
+    const lesson14 = [
+        { h: "四合院", p: "sìhéyuàn", m: "rumah empat persegi" }, { h: "民居", p: "mínjū", m: "tempat tinggal/sipil" }, { h: "组合", p: "zǔhé", m: "mengkombinasikan" }, { h: "建筑", p: "jiànzhù", m: "bangunan/arsitektur" }, { h: "形式", p: "xínɡshì", m: "bentuk" }, { h: "所谓", p: "suǒwèi", m: "yang disebut" }, { h: "方", p: "fānɡ", m: "persegi empat" }, { h: "广泛", p: "ɡuǎnɡfàn", m: "luas/merata" }, { h: "样式", p: "yànɡ shì", m: "model/contoh" }, { h: "代表", p: "dàibiǎo", m: "mewakili/atas nama" }, { h: "通常", p: "tōnɡchánɡ", m: "umumnya" }, { h: "并列", p: "bìnɡliè", m: "sejajar/setara" }, { h: "组成", p: "zǔchénɡ", m: "membentuk" }, { h: "长辈", p: "zhǎnɡbèi", m: "senior" }, { h: "具备", p: "jùbèi", m: "memiliki" }, { h: "日常", p: "rìchánɡ", m: "sehari-hari" }, { h: "起居", p: "qǐjū", m: "kehidupan sehari2" }, { h: "接待", p: "jiēdài", m: "melayani/menerima" }, { h: "功能", p: "ɡōnɡnénɡ", m: "fungsi/kegunaan" }, { h: "厢房", p: "xiānɡ fánɡ", m: "kamar pinggir" }, { h: "走廊", p: "zǒulánɡ", m: "koridor" }, { h: "空间", p: "kōnɡjiān", m: "ruang" }, { h: "种", p: "zhònɡ", m: "menanam" }, { h: "竹子", p: "zhú zǐ", m: "bambu" }, { h: "则", p: "zé", m: "menyatakan sebab akibat/syarat" }, { h: "金鱼", p: "jīnyú", m: "ikan mas" }, { h: "创造", p: "chuànɡzào", m: "menciptakan" }, { h: "情趣", p: "qínɡqù", m: "perangai dan kegemaran" }, { h: "因而", p: "yīn'ér", m: "dgn demikian" }, { h: "为", p: "wèi", m: "dipadukan dengan 所 utk pasif" }, { h: "关闭", p: "ɡuānbì", m: "menutup/mengunci" }, { h: "封闭", p: "fēnɡbì", m: "menyegel/menutup" }, { h: "打交道", p: "dǎjiāodào", m: "berhubungan/berurusan" }, { h: "日子", p: "rìzi", m: "kehidupan/penghidupan" }, { h: "充分", p: "chōnɡfēn", m: "sepenuhnya/cukup" }, { h: "令", p: "lìnɡ", m: "menyebabkan" }, { h: "亲切", p: "qīnqiè", m: "ramah/mesra" }, { h: "劳动", p: "láodònɡ", m: "bekerja" }, { h: "人民", p: "rénmín", m: "rakyat" }, { h: "矛盾", p: "máodùn", m: "konflik/bertentangan" }, { h: "浓", p: "nónɡ", m: "kental/kuat" }
+    ];
+
+    // ----- LESSON 15 (39 kata) -----
+    const lesson15 = [
+        { h: "纸上谈兵", p: "zhǐshàng-tánbīnɡ", m: "mendiskusikan strategi diatas kertas" }, { h: "军事", p: "jūnshì", m: "kemiliteran" }, { h: "敌人", p: "dírén", m: "musuh/lawan" }, { h: "理论", p: "lǐlùn", m: "teori" }, { h: "作战", p: "zuòzhàn", m: "bertempur" }, { h: "毛病", p: "máobìnɡ", m: "cacat/kelemahan" }, { h: "道理", p: "dàolǐ", m: "prinsip/teori" }, { h: "迟早", p: "chízǎo", m: "cepat atau lambat" }, { h: "军队", p: "jūnduì", m: "tentara/pasukan" }, { h: "派", p: "pài", m: "mengirim/mengutus" }, { h: "弱", p: "ruò", m: "lemah" }, { h: "形势", p: "xínɡshì", m: "situasi/ keadaan" }, { h: "命令", p: "mìnɡlìnɡ", m: "perintah/komando" }, { h: "守", p: "shǒu", m: "menjaga/ mempertahankan" }, { h: "阵地", p: "zhèndì", m: "posisi/ barisan" }, { h: "绝对", p: "juéduì", m: "mutlak/ pasti" }, { h: "主动", p: "zhǔdònɡ", m: "inisiatif" }, { h: "挑战", p: "tiǎozhàn", m: "tantangan/ menantang" }, { h: "骂", p: "mà", m: "memaki/ mengumpat" }, { h: "胆小鬼", p: "dǎnxiǎoɡuǐ", m: "pengecut" }, { h: "胜利", p: "shènɡlì", m: "menang" }, { h: "调动", p: "diàodònɡ", m: "memutasikan/ memindahkan" }, { h: "散布", p: "sànbù", m: "menyiarkan/ menyebarluaskan" }, { h: "谣言", p: "yáoyán", m: "rumor" }, { h: "上当", p: "shànɡdànɡ", m: "tertipu/ terpedaya" }, { h: "再三", p: "zàisān", m: "berulang kali" }, { h: "阻止", p: "zǔzhǐ", m: "melarang/ mencegah" }, { h: "任命", p: "rènmìnɡ", m: "menunjuk, persetujuan" }, { h: "独立", p: "dúlì", m: "mandiri/ berdiri sendiri" }, { h: "资格", p: "zīɡé", m: "kualifikasi/ kelayakan" }, { h: "糊涂", p: "hútu", m: "bingung/ kacau pikiran" }, { h: "公元", p: "ɡōnɡyuán", m: "sesudah masehi" }, { h: "盲目", p: "mánɡmù", m: "membutakan" }, { h: "轻视", p: "qīnɡshì", m: "meremehkan/ memandang rendah" }, { h: "方案", p: "fānɡàn", m: "konsep/ rancangan" }, { h: "进攻", p: "jìnɡōnɡ", m: "menyerang" }, { h: "宝贵", p: "bǎoɡuì", m: "sangat berharga" }, { h: "讽刺", p: "fěnɡcì", m: "menyindir" }, { h: "灵活", p: "línɡhuó", m: "fleksibel" }
+    ];
+
+    // ----- LESSON 16 (41 kata) -----
+    const lesson16 = [
+        { h: "节食", p: "jié shí", m: "diet" }, { h: "报道", p: "bàodào", m: "melaporkan/laporan" }, { h: "营养", p: "yínɡyǎnɡ", m: "nutrisi/gizi" }, { h: "摄入", p: "shè rù", m: "menyerap" }, { h: "模式", p: "móshì", m: "model/pola" }, { h: "波动", p: "bōdònɡ", m: "naik turun" }, { h: "总共", p: "zǒnɡɡònɡ", m: "seluruhnya" }, { h: "参与", p: "cānyǔ", m: "ikut ambil bagian" }, { h: "人员", p: "rényuán", m: "staf / pegawai" }, { h: "相对", p: "xiānɡduì", m: "relatif, berhadapan" }, { h: "类型", p: "lèixínɡ", m: "kategori" }, { h: "称", p: "chēnɡ", m: "menimbang" }, { h: "可靠", p: "kěkào", m: "dapat diandalkan" }, { h: "纳入", p: "nàrù", m: "menyalurkan ke" }, { h: "分析", p: "fēnxī", m: "menganalisa" }, { h: "志愿者", p: "zhìyuàn zhě", m: "sukarelawan" }, { h: "跟踪", p: "ɡēnzōnɡ", m: "mengikuti jejak" }, { h: "成果", p: "chénɡɡuǒ", m: "hasil/buah" }, { h: "清晰", p: "qīnɡxī", m: "jelas/terang" }, { h: "即", p: "jí", m: "yaitu/yakni" }, { h: "升", p: "shēnɡ", m: "naik/promosi" }, { h: "达到", p: "dádào", m: "mencapai/sampai" }, { h: "意外", p: "yìwài", m: "diluar dugaan/insiden" }, { h: "存在", p: "cúnzài", m: "ada/eksis" }, { h: "明显", p: "mínɡxiǎn", m: "nyata/kentara" }, { h: "补偿", p: "bǔchánɡ", m: "kompensasi" }, { h: "立即", p: "lìjí", m: "segera/lantas" }, { h: "趋势", p: "qūshì", m: "kecendrungan/tendensi" }, { h: "差异", p: "chāyì", m: "perbedaan" }, { h: "联合", p: "liánhé", m: "bersatu/bergabung bersama" }, { h: "个别", p: "ɡèbié", m: "masing-masing" }, { h: "表明", p: "biǎomínɡ", m: "menunjukkan/menyatukan" }, { h: "临时", p: "línshí", m: "untuk sementara" }, { h: "现象", p: "xiànxiànɡ", m: "fenomena" }, { h: "非", p: "fēi", m: "bukan/tidak" }, { h: "就餐", p: "jiùcān", m: "makan" }, { h: "放纵", p: "fànɡzònɡ", m: "membiarkan/berbuat semaunya" }, { h: "苗条", p: "miáotiao", m: "langsing" }, { h: "借口", p: "jièkǒu", m: "berdalih/alasan" }, { h: "采取", p: "cǎiqǔ", m: "mengambil/melakukan" }, { h: "措施", p: "cuòshī", m: "tindakan" }
+    ];
+
+    // ----- LESSON 17 (34 kata) -----
+    const lesson17 = [
+        { h: "事物", p: "shìwù", m: "benda/objek" }, { h: "高峰", p: "ɡāofēnɡ", m: "puncak" }, { h: "终点", p: "zhōnɡdiǎn", m: "pemberhentian terakhir" }, { h: "迅速", p: "xùnsù", m: "cepat/ pesat" }, { h: "深刻", p: "shēnkè", m: "mendalam" }, { h: "戏剧", p: "xìjù", m: "drama/ teater" }, { h: "投入", p: "tóurù", m: "terjun/ masuk" }, { h: "服装", p: "fúzhuānɡ", m: "pakaian/ busana" }, { h: "化妆", p: "huàzhuānɡ", m: "tata rias" }, { h: "道具", p: "dàojù", m: "perlengkapan/ alat2" }, { h: "美术", p: "měishù", m: "seni rupa" }, { h: "以", p: "yǐ", m: "agar demikian" }, { h: "良好", p: "liánɡhǎo", m: "baik" }, { h: "争取", p: "zhēnɡqǔ", m: "memperjuangkan/ merebut" }, { h: "忽视", p: "hūshì", m: "mengabaikan/ melalaikan" }, { h: "魅力", p: "mèilì", m: "daya tarik/ karisma" }, { h: "糟糕", p: "zāo ɡāo", m: "celaka" }, { h: "婚礼", p: "hūnlǐ", m: "upacara pernikahan" }, { h: "等于", p: "děnɡyú", m: "sama/ serupa" }, { h: "度过", p: "dùɡuò", m: "melewatkan (waktu)" }, { h: "告别", p: "ɡàobié", m: "berpamitan" }, { h: "平常", p: "pínɡchánɡ", m: "lazimnya/ umumnya/ biasanya" }, { h: "依然", p: "yīrán", m: "masih tetap/ seperti sediakala" }, { h: "推荐", p: "tuījiàn", m: "merekomendasi" }, { h: "淋漓尽致", p: "línlí-jìnzhì", m: "sampai ke akarnya (pembahasan)" }, { h: "评价", p: "pínɡjià", m: "menilai" }, { h: "烂", p: "làn", m: "rongsok/ buruk" }, { h: "主持", p: "zhǔchí", m: "mengurus/ memimpin" }, { h: "运用", p: "yùnyònɡ", m: "memakai/ menggunakan" }, { h: "开幕式", p: "kāimùshì", m: "upacara pembukaan" }, { h: "宁可", p: "nìnɡkě", m: "lebih baik" }, { h: "集中", p: "jízhōnɡ", m: "fokus/ memusatkan/ mengkonsentrasikan" }, { h: "体会", p: "tǐhuì", m: "menyadari/ belajar dari pengalaman" }, { h: "诺贝尔奖", p: "nuòbèi'ěr jiǎnɡ", m: "hadiah nobel" }
+    ];
+
+    // ----- LESSON 18 (40 kata) -----
+    const lesson18 = [
+        { h: "抽象", p: "chōuxiànɡ", m: "abstrak" }, { h: "古典", p: "ɡǔdiǎn", m: "klasik" }, { h: "欣赏", p: "xīnshǎnɡ", m: "menikmati" }, { h: "布", p: "bù", m: "kain" }, { h: "规则", p: "ɡuīzé", m: "peraturan/ regulasi" }, { h: "派", p: "pai", m: "golongan/ aliran" }, { h: "作品", p: "zuòpǐn", m: "karya (sastra/ seni)" }, { h: "洒", p: "sǎ", m: "menyiram/ memercik" }, { h: "极其", p: "jíqí", m: "sangat/ amat/ luar biasa" }, { h: "神秘", p: "shénmì", m: "misterius/ gaib/ mistik" }, { h: "丑陋", p: "chǒulòu", m: "jelek/ buruk" }, { h: "自由", p: "zìyóu", m: "kebebasan" }, { h: "设计", p: "shèjì", m: "merancang/ mendesain" }, { h: "组", p: "zǔ", m: "regu/ grup" }, { h: "幅", p: "fú", m: "satuan u/ lukisan" }, { h: "出自", p: "chūzì", m: "datang dari/ keluar dari" }, { h: "业余", p: "yèyú", m: "amatir/ waktu diluar jam kerja" }, { h: "婴儿", p: "yīnɡ'ér", m: "bayi" }, { h: "猩猩", p: "xīnɡ xīnɡ", m: "gorila" }, { h: "涂鸦", p: "tú yā", m: "coretan" }, { h: "签", p: "qiān", m: "tandatangan" }, { h: "其余", p: "qíyú", m: "sisanya/ yang lain" }, { h: "身份", p: "shēnfen", m: "identitas" }, { h: "确认", p: "quèrèn", m: "mengkonfirmasi" }, { h: "随手", p: "suíshǒu", m: "sekalian" }, { h: "分辨", p: "fēnbiàn", m: "mendiferensiasi" }, { h: "挥", p: "huī", m: "mengayunkan" }, { h: "可见", p: "kějiàn", m: "dpt dilihat bahwa" }, { h: "哪怕", p: "nǎpà", m: "sekalipun" }, { h: "元素", p: "yuánsù", m: "elemen" }, { h: "调整", p: "tiáozhěnɡ", m: "mengatur kembali" }, { h: "位置", p: "wèizhì", m: "posisi/ lokasi" }, { h: "含意", p: "hányì", m: "arti/ maksud" }, { h: "区域", p: "qūyù", m: "region/ distrik" }, { h: "活跃", p: "huóyuè", m: "aktif/ mengaktifkan" }, { h: "布局", p: "bùjú", m: "komposisi (gambar/ karangan)" }, { h: "事实", p: "shìshí", m: "fakta/ kenyataan" }, { h: "目前", p: "mùqián", m: "dewasa ini.kini" }, { h: "证据", p: "zhènɡjù", m: "bukti" }, { h: "话题", p: "huàtí", m: "topik pembicaraan" }
+    ];
+
+    // Gabungkan semua kata untuk bank distraktor (semua kosakata dari 18 level)
+    const allVocabulary = [
+        ...lesson1, ...lesson2, ...lesson3, ...lesson4, ...lesson5, ...lesson6, ...lesson7, ...lesson8, ...lesson9, ...lesson10,
+        ...lesson11, ...lesson12, ...lesson13, ...lesson14, ...lesson15, ...lesson16, ...lesson17, ...lesson18
+    ];
+    
+    // 18 level sesuai dengan 18 pelajaran
+    const levelsVocab = [lesson1, lesson2, lesson3, lesson4, lesson5, lesson6, lesson7, lesson8, lesson9, lesson10, lesson11, lesson12, lesson13, lesson14, lesson15, lesson16, lesson17, lesson18];
+    const LEVEL_COUNT = levelsVocab.length;
+
+    // ---------- Game State (sama seperti struktur awal) ----------
+    let currentLevel = 0;            // 0-index
+    let currentLevelWords = [];      // array of {h, p, m}
+    let currentWordIndex = 0;
+    let levelScore = 0;
+    let totalAccumulatedScore = 0;
+    let timerInterval = null;
+    let timeLeft = 10;
+    let canAnswer = true;
+
+    // DOM elements
+    const levelDisplaySpan = document.getElementById("level-display");
+    const levelProgressSpan = document.getElementById("level-progress");
+    const levelTotalSpan = document.getElementById("level-total");
+    const totalScoreSpan = document.getElementById("total-score");
+    const timerTextSpan = document.getElementById("timer-text");
+    const timerBarDiv = document.getElementById("timer-bar");
+    const pinyinDisplay = document.getElementById("pinyin-display");
+    const hanziDisplay = document.getElementById("hanzi-display");
+    const optionsDiv = document.getElementById("options-area");
+
+    function updateStatsUI() {
+        levelDisplaySpan.innerText = `LEVEL ${currentLevel+1} / ${LEVEL_COUNT}`;
+        levelProgressSpan.innerText = `${levelScore}`;
+        levelTotalSpan.innerText = `${currentLevelWords.length}`;
+        const grandTotal = totalAccumulatedScore + levelScore;
+        totalScoreSpan.innerText = `🏆 SKOR TOTAL: ${grandTotal}`;
+    }
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function generateOptions(correctMeaning, currentHanzi) {
+        let otherMeanings = allVocabulary.filter(v => v.h !== currentHanzi).map(v => v.m);
+        let distinct = [...new Set(otherMeanings)];
+        let shuffledDist = shuffleArray([...distinct]);
+        let distractors = [];
+        for (let i = 0; i < shuffledDist.length && distractors.length < 4; i++) {
+            if (shuffledDist[i] !== correctMeaning) {
+                distractors.push(shuffledDist[i]);
+            }
+        }
+        while (distractors.length < 4) distractors.push("???");
+        let choices = [correctMeaning, ...distractors.slice(0, 4)];
+        return shuffleArray(choices);
+    }
+
+    function resetTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timeLeft = 10;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+            if (!canAnswer) return;
+            timeLeft -= 0.1;
+            updateTimerUI();
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                if (canAnswer) {
+                    canAnswer = false;
+                    alert("⏰ WAKTU HABIS! Kamu harus mengulang level ini dari awal.");
+                    resetCurrentLevel();
+                }
+            }
+        }, 100);
+    }
+
+    function updateTimerUI() {
+        let displayTime = Math.ceil(timeLeft);
+        if (displayTime < 0) displayTime = 0;
+        timerTextSpan.innerText = displayTime;
+        let percent = (timeLeft / 10) * 100;
+        if (percent < 0) percent = 0;
+        timerBarDiv.style.width = `${percent}%`;
+        if (percent < 30) timerBarDiv.style.background = "#f44336";
+        else if (percent < 60) timerBarDiv.style.background = "#ffc107";
+        else timerBarDiv.style.background = "#4caf50";
+    }
+
+    function renderQuestion() {
+        if (!canAnswer) return;
+        if (currentWordIndex >= currentLevelWords.length) return;
+        const vocab = currentLevelWords[currentWordIndex];
+        pinyinDisplay.innerText = vocab.p;
+        hanziDisplay.innerText = vocab.h;
+        
+        const options = generateOptions(vocab.m, vocab.h);
+        const letters = ["A", "B", "C", "D", "E"];
+        optionsDiv.innerHTML = "";
+        options.forEach((opt, idx) => {
+            const btn = document.createElement("button");
+            btn.className = "opt-btn";
+            btn.innerHTML = `<span class="abc-icon">${letters[idx]}</span> ${opt}`;
+            btn.onclick = () => handleAnswer(opt === vocab.m);
+            optionsDiv.appendChild(btn);
+        });
+        resetTimer();
+    }
+
+    function fireVictoryFireworks() {
+        canvasConfetti({ particleCount: 200, spread: 100, origin: { y: 0.6 }, startVelocity: 25, colors: ['#ff9800', '#4caf50', '#2196f3', '#ffeb3b'] });
+        setTimeout(() => {
+            canvasConfetti({ particleCount: 150, spread: 130, origin: { y: 0.7, x: 0.2 }, startVelocity: 20 });
+            canvasConfetti({ particleCount: 150, spread: 130, origin: { y: 0.7, x: 0.8 }, startVelocity: 20 });
+        }, 150);
+        setTimeout(() => {
+            canvasConfetti({ particleCount: 300, spread: 100, origin: { y: 0.5 }, startVelocity: 22 });
+        }, 400);
+    }
+
+    function handleAnswer(isCorrect) {
+        if (!canAnswer) return;
+        if (isCorrect) {
+            levelScore++;
+            updateStatsUI();
+            currentWordIndex++;
+            if (currentWordIndex >= currentLevelWords.length) {
+                clearInterval(timerInterval);
+                totalAccumulatedScore += levelScore;
+                if (currentLevel + 1 >= LEVEL_COUNT) {
+                    alert(`🎉 SELAMAT! Kamu menyelesaikan semua ${LEVEL_COUNT} LEVEL! 🎉\nSkor akhir: ${totalAccumulatedScore} / ${allVocabulary.length}`);
+                    fireVictoryFireworks();
+                    setTimeout(() => {
+                        resetGameFully();
+                    }, 3000);
+                    return;
+                } else {
+                    alert(`✨ Bagus! Level ${currentLevel+1} selesai! Lanjut ke Level ${currentLevel+2} ✨`);
+                    currentLevel++;
+                    loadLevel(currentLevel);
+                    return;
+                }
+            } else {
+                renderQuestion();
+            }
+        } else {
+            clearInterval(timerInterval);
+            canAnswer = false;
+            alert("❌ JAWABAN SALAH! Level ini akan diulang dari awal.");
+            resetCurrentLevel();
+        }
+    }
+
+    function resetCurrentLevel() {
+        levelScore = 0;
+        currentWordIndex = 0;
+        currentLevelWords = shuffleArray([...levelsVocab[currentLevel]]);
+        canAnswer = true;
+        updateStatsUI();
+        renderQuestion();
+    }
+
+    function loadLevel(levelIdx) {
+        currentLevel = levelIdx;
+        currentLevelWords = shuffleArray([...levelsVocab[currentLevel]]);
+        levelScore = 0;
+        currentWordIndex = 0;
+        canAnswer = true;
+        updateStatsUI();
+        if (timerInterval) clearInterval(timerInterval);
+        renderQuestion();
+    }
+
+    function resetGameFully() {
+        currentLevel = 0;
+        totalAccumulatedScore = 0;
+        levelScore = 0;
+        currentWordIndex = 0;
+        canAnswer = true;
+        if (timerInterval) clearInterval(timerInterval);
+        loadLevel(0);
+    }
+
+    function initGame() {
+        currentLevel = 0;
+        totalAccumulatedScore = 0;
+        levelScore = 0;
+        currentWordIndex = 0;
+        canAnswer = true;
+        loadLevel(0);
+    }
+
+    // Proteksi DevTools
+    document.onkeydown = (e) => {
+        if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74)) || (e.ctrlKey && e.keyCode == 85)) {
+            return false;
+        }
+    };
+
+    window.onload = () => {
+        initGame();
+    };
+</script>
+</body>
+</html>

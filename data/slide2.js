@@ -1,0 +1,1 @@
+(function(){var loadHandler=window['sl_{EC303445-BFC7-4EF2-8858-045D67D0118C}'];loadHandler&&loadHandler(1, '<div id="spr0_1a7d4f"><div id="spr1_1a7d4f" class="kern slide"><img id="img0_1a7d4f" src="data/img3.png" width="1280px" height="720px" alt="" style="left:0px;top:0px;"/></div><div id="spr2_1a7d4f" class="kern slide"><div id="wo_1_0"></div></div></div>', '{"s":[]}');})();
